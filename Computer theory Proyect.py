@@ -16,7 +16,7 @@ keywords = {
     }
 
 rules = [
-    ("ID"     , r"[a-zA-Z_][a-zA-Z0-9_]*"),
+    ("VAR"     , r"[a-zA-Z_][a-zA-Z0-9_]*"),
     ("NUM"    , r"[0-9]+"),
     
     ("ASSIGN" , r"="),
@@ -61,8 +61,8 @@ def tokenize(text):
                 if token_type == "SPACE":
                     position = position + 1
                 else:
-                    if token_type == "ID":
-                        token_type = keywords.get(value, "ID")
+                    if token_type == "VAR":
+                        token_type = keywords.get(value, "VAR")
                     elif token_type == "NUM":
                         token_type = keywords.get(value, "NUM")
                 
@@ -103,25 +103,38 @@ def tokenize(text):
                     
     return(tokens)
 
-def parse_assignment(tokens):
-    expected = [
-        ["ID","ASSIGN","NUM","SEMICOL"],
-        []
+def parse(tokens):
+    parsed = ""
+    actual = []
+    numlinea = 0
+    for token in tokens:
+        actual.append(token[0])
         
-        ]
+        if (token[0] == "SEMICOL"):
+            accion = actual[0]
+            unexpected = True
+            
+            if accion == "VAR":
+                expected = [
+                ["VAR","ASSIGN","NUM", "SEMICOL"],
+                ["VAR","ASSIGN","BOOL","SEMICOL"]]
+                
+                for expect in expected:
+                    if actual == expect:
+                        unexpected = False
+                        parsed = parsed + "{'node': 'Assignment', 'target': '"+str(tokens[0][1])+"', 'value': {'node': 'IntegerLiteral', 'value': "+str(tokens[2][1])+"}}"
+            
+            numlinea = numlinea + 1
+            actual = []
+            if unexpected:
+                raise SyntaxError("Invalid assignment in line "+str(numlinea) )
+            
+    return parsed
 
-    actual = [token[0] for token in tokens]
-    for expect in expected:
-        if actual != expect:
-            raise SyntaxError("Invalid assignment")
-        return {"node":"Assignment",
-                "target":tokens[0][1],
-                "value":{
-                    "node":"IntegerLiteral",
-                    "value":int(tokens[2][1])}}
 
-
-testtext = "x =13;" #borrar cuando se prepare el parse_assignment para el segundo test
+#tests previos
+#"x=13;"
+testtext = "x=13; y 12;" #borrar cuando se prepare el ultimo test
 """
 int x,y;
 x = 13;
@@ -132,5 +145,5 @@ if (true && x > a || !false){
 """
 testToknz = (tokenize(testtext))
 print(testToknz)
-print(parse_assignment(testToknz))
+print(parse(testToknz))
 
