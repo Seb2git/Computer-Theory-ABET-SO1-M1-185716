@@ -1,7 +1,7 @@
 import regex
 
 keywords = {
-    "int"  :"INT",
+    "int"  :"INT", 
     "bool" :"BOOL",
     
     "true" :"TRUE",
@@ -106,26 +106,134 @@ def tokenize(text):
 def parse(tokens):
     parsed = ""
     actual = []
+    actex = []
     numlinea = 0
     for token in tokens:
-        actual.append(token[0])
+        actual.append(token)
+        actex.append(token[0])
         
-        if (token[0] == "SEMICOL"):
-            accion = actual[0]
+        if ((token[0] == "SEMICOL") or (token[0] == "OP_BRAC")):
+            accion = actual[0][0]
             unexpected = True
             
             if accion == "VAR":
                 expected = [
                 ["VAR","ASSIGN","NUM", "SEMICOL"],
                 ["VAR","ASSIGN","BOOL","SEMICOL"]]
+                for expect in expected:
+                    if actex == expect:
+                        unexpected = False
+                        if actex == expected[0]:
+                            parsed = parsed + "{'node': 'Assignment', 'target': '"+str(actual[0][1])+"', 'value': {'node': 'IntegerLiteral', 'value': "+str(actual[2][1])+"}}"
+                        elif actex == expected[1]:
+                            parsed = parsed + "{'node': 'Assignment', 'target': '"+str(actual[0][1])+"', 'value': {'node': 'IntegerLiteral', 'value': "+str(actual[2][1])+"}}"
+                        break
+
+            
+            elif accion == "IF":
+                expected = [
+                ["IF","OP_PAR","NUM", "COMPAR", "NUM", "CL_PAR", "OP_BRAC"],
+                ["IF","OP_PAR","VAR", "COMPAR", "NUM", "CL_PAR", "OP_BRAC"],
+                ["IF","OP_PAR","NUM", "COMPAR", "VAR", "CL_PAR", "OP_BRAC"],
+                ["IF","OP_PAR","VAR", "COMPAR", "VAR", "CL_PAR", "OP_BRAC"],
+                ["IF","OP_PAR","FALSE", "CL_PAR", "OP_BRAC"],
+                ["IF","OP_PAR","TRUE", "CL_PAR", "OP_BRAC"],
+                ["IF","OP_PAR","VAR", "CL_PAR", "OP_BRAC"]]
                 
                 for expect in expected:
-                    if actual == expect:
+                    if actex == expect:
                         unexpected = False
-                        parsed = parsed + "{'node': 'Assignment', 'target': '"+str(tokens[0][1])+"', 'value': {'node': 'IntegerLiteral', 'value': "+str(tokens[2][1])+"}}"
+                        if actex == expected[0]:
+                            parsed = parsed + "{'node': 'If', 'conditional': '"+str(actual[3][1])+"', 'value': {'node': 'IntegerLiteral', 'value': "+str(actual[2][1])+"}, 'value': {'node': 'IntegerLiteral', 'value': "+str(actual[4][1])+"}{"
+                        elif actex == expected[1]:
+                            parsed = parsed + "{'node': 'If', 'conditional': '"+str(actual[3][1])+"', 'value': {'node': 'Varible', 'target': "+str(actual[2][1])+"}, 'value': {'node': 'IntegerLiteral', 'value': "+str(actual[4][1])+"}{"
+                        elif actex == expected[2]:
+                            parsed = parsed + "{'node': 'If', 'conditional': '"+str(actual[3][1])+"', 'value': {'node': 'IntegerLiteral', 'value': "+str(actual[2][1])+"}, 'value': {'node': 'Varible', 'target': '"+str(actual[4][1])+"'}{"
+                        elif actex == expected[3]:
+                            parsed = parsed + "{'node': 'If', 'conditional': '"+str(actual[3][1])+"', 'value': {'node': 'Varible', 'target': "+str(actual[2][1])+"}, 'value': {'node': 'Varible', 'target': '"+str(actual[4][1])+"'}{"
+                        elif actex == expected[4]:
+                            parsed = parsed + "{'node': 'If', 'value': {'node': 'Boolean', 'value': "+str(actual[2][1])+"}{"
+                        elif actex == expected[5]:
+                            parsed = parsed + "{'node': 'If', 'value': {'node': 'Boolean', 'value': "+str(actual[2][1])+"}{"
+                        elif actex == expected[6]:
+                            parsed = parsed + "{'node': 'If', 'value': {'node': 'Varible', 'target': '"+str(actual[2][1])+"'}{"
+                        break
+                    
             
+            elif accion == "BOOL":    
+                expected = ["BOOL","VAR", "SEMICOL"]
+                if actex == expected:
+                    unexpected = False
+                    parsed = parsed + "{'node': 'Declaration', 'target': '"+str(actual[1][1])+"', 'type': {'Boolean'}}"
+            
+            elif accion == "INT":    
+                expected = ["INT","VAR", "SEMICOL"]
+                if actex == expected:
+                    unexpected = False
+                    parsed = parsed + "{'node': 'Declaration', 'target': '"+str(actual[1][1])+"', 'type': {'Integer'}}"
+            
+            elif accion == "ELSE":
+                expected = ["ELSE", "SEMICOL"]
+                if actex == expected:
+                    unexpected = False
+                    parsed = parsed + "{'node': 'Else'{"
+            
+            elif accion == "CL_BRAC":
+                expected = ["CL_BRAC", "SEMICOL"]
+                if actex == expected:
+                    unexpected = False
+                    parsed = parsed + "}}"
+            
+            elif accion == "WHILE":
+                expected = [
+                ["WHILE", "OP_PAR", "NUM",  "COMPAR",  "NUM", "CL_PAR", "OP_BRAC"],
+                ["WHILE", "OP_PAR", "VAR",  "COMPAR",  "NUM", "CL_PAR", "OP_BRAC"],
+                ["WHILE", "OP_PAR", "NUM",  "COMPAR",  "VAR", "CL_PAR", "OP_BRAC"],
+                ["WHILE", "OP_PAR", "VAR",  "COMPAR",  "VAR", "CL_PAR", "OP_BRAC"],
+                ["WHILE", "OP_PAR", "FALSE", "CL_PAR", "OP_BRAC"],
+                ["WHILE", "OP_PAR", "TRUE", "CL_PAR", "OP_BRAC"],
+                ["WHILE", "OP_PAR", "VAR", "CL_PAR", "OP_BRAC"]
+                ]
+                
+                for expect in expected:
+                    if actex == expect:
+                        unexpected = False
+                        if actex == expected[0]:
+                            parsed = parsed + "{'node': 'While': {'conditional': '"+str(actual[3][1])+"', 'value': {'node': 'IntegerLiteral', 'value': "+str(actual[2][1])+"}, 'value': {'node': 'IntegerLiteral', 'value': "+str(actual[4][1])+"}"
+                        elif actex == expected[1]:
+                            parsed = parsed + "{'node': 'While': {'conditional': '"+str(actual[3][1])+"', 'value': {'node': 'Varible', 'target': "+str(actual[2][1])+"}, 'value': {'node': 'IntegerLiteral', 'value': "+str(actual[4][1])+"}"
+                        elif actex == expected[2]:
+                            parsed = parsed + "{'node': 'While': {'conditional': '"+str(actual[3][1])+"', 'value': {'node': 'IntegerLiteral', 'value': "+str(actual[2][1])+"}, 'value': {'node': 'Varible', 'target': '"+str(actual[4][1])+"'}"
+                        elif actex == expected[3]:
+                            parsed = parsed + "{'node': 'While': {'conditional': '"+str(actual[3][1])+"', 'value': {'node': 'Varible', 'target': "+str(actual[2][1])+"}, 'value': {'node': 'Varible', 'target': '"+str(actual[4][1])+"'}"
+                        elif actex == expected[4]:
+                            parsed = parsed + "{'node': 'While': {'value': {'node': 'Boolean', 'value': FALSE}"
+                        elif actex == expected[5]:
+                            parsed = parsed + "{'node': 'While': {'value': {'node': 'Boolean', 'value': TRUE}"
+                        elif actex == expected[6]:
+                            parsed = parsed + "{'node': 'While': {'value': {'node': 'Varible', 'target': '"+str(actual[2][1])+"'}"
+                        break
+                    
+                    
+            elif accion == "PRINT":
+                expected = [
+                ["PRINT", "OP_PAR", "NUM", "CL_PAR", "SEMICOL"],
+                ["PRINT", "OP_PAR", "VAR", "CL_PAR", "SEMICOL"]
+                ]
+                
+                for expect in expected:
+                    if actex == expect:
+                        unexpected = False
+                        if actex == expected[0]:
+                            parsed = parsed + "{'node': 'Print': {'value': {'node': 'IntegerLiteral', 'value': "+str(actual[2][1])+"}}}"
+                        elif actex == expected[1]:
+                            parsed = parsed + "{'node': 'Print': {'value': {'node': 'Varible', 'target': '"+str(actual[2][1])+"'}}}"
+                        break
+                    
+                    
             numlinea = numlinea + 1
             actual = []
+            actex = []
             if unexpected:
                 raise SyntaxError("Invalid assignment in line "+str(numlinea) )
             
@@ -134,14 +242,14 @@ def parse(tokens):
 
 #tests previos
 #"x=13;"
-testtext = "x=13; y 12;" #borrar cuando se prepare el ultimo test
-"""
-int x,y;
+#"x=13; y=12;" #borrar cuando se prepare el ultimo test
+testtext = """int x;
+int a;
 x = 13;
 a = 12;
-if (true && x > a || !false){
-    print(a)
-    }}
+if (true){
+    print(a);
+    };
 """
 testToknz = (tokenize(testtext))
 print(testToknz)
