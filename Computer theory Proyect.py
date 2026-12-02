@@ -20,11 +20,11 @@ rules = [
     ("NUM"    , r"[0-9]+"),
     
     ("COMPAR" , r"=="),
-    ("COMPAR" , r"<"),
-    ("COMPAR" , r">"),
     ("COMPAR" , r"<="),
     ("COMPAR" , r">="),
     ("COMPAR" , r"!="),
+    ("COMPAR" , r"<"),
+    ("COMPAR" , r">"),
     
     ("ASSIGN" , r"="),
     
@@ -263,13 +263,28 @@ def semanticAnalysis(tokens):
     actual = []
     actex = []
     numlinea = 0
+    varis = []
     
     for token in tokens:
         
+        actual.append(token)
+        actex.append(token[0])
+        
         if ((token[0] == "SEMICOL") or (token[0] == "OP_BRAC")):
+            accion = actual[0][0]
+            numlinea = numlinea + 1
             
-            actual.append(token)
-            actex.append(token[0])
+            if accion == "INT" or accion == "BOOL":
+                varis.append([,,])
+            
+            elif accion == "VAR":
+            
+            
+            actual = []
+            actex = []
+            
+            
+            
             
     
 
