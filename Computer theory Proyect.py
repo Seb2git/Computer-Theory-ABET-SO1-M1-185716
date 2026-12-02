@@ -19,14 +19,14 @@ rules = [
     ("VAR"     , r"[a-zA-Z_][a-zA-Z0-9_]*"),
     ("NUM"    , r"[0-9]+"),
     
-    ("ASSIGN" , r"="),
-    
     ("COMPAR" , r"=="),
     ("COMPAR" , r"<"),
     ("COMPAR" , r">"),
     ("COMPAR" , r"<="),
     ("COMPAR" , r">="),
     ("COMPAR" , r"!="),
+    
+    ("ASSIGN" , r"="),
     
     ("EQUAT"  , r"\+"),
     ("EQUAT"  , r"\-"),
@@ -47,7 +47,7 @@ rules = [
     ("SEMICOL", r"\;"),
     ("SPACE"  , r"\s")]
 
-def tokenize(text):
+def LexicalAnalisys(text):
     tokens   = []
     position = 0
     
@@ -103,7 +103,7 @@ def tokenize(text):
                     
     return(tokens)
 
-def parse(tokens):
+def syntaxAnalisis(tokens):
     parsed = ""
     actual = []
     actex = []
@@ -239,6 +239,40 @@ def parse(tokens):
             
     return parsed
 
+def balance(tokens):
+    par  = 0
+    brac = 0
+    for token in tokens:
+        
+        match token[0]:
+            case "OP_PAR":
+                par = par + 1
+            case "CL_PAR":
+                par = par - 1
+            case "OP_BRAC":
+                brac = brac + 1
+            case "CL_BRAC":
+                brac = brac - 1
+    if ((par == 0) and (brac == 0)):
+        return True
+    else:
+        return False
+
+def semanticAnalysis(tokens):
+    
+    actual = []
+    actex = []
+    numlinea = 0
+    
+    for token in tokens:
+        
+        if ((token[0] == "SEMICOL") or (token[0] == "OP_BRAC")):
+            
+            actual.append(token)
+            actex.append(token[0])
+            
+    
+
 
 #tests previos
 #"x=13;"
@@ -247,11 +281,16 @@ testtext = """int x;
 int a;
 x = 13;
 a = 12;
-if (true){
+if (x == 13){
     print(a);
     };
 """
-testToknz = (tokenize(testtext))
-print(testToknz)
-print(parse(testToknz))
+testToknz = (LexicalAnalisys(testtext))
 
+print(testToknz)
+
+print(balance(testToknz))
+
+print(syntaxAnalisis(testToknz))
+
+print(semanticAnalysis(testToknz))
