@@ -108,9 +108,22 @@ def syntaxAnalisis(tokens):
     actual = []
     actex = []
     numlinea = 0
+    
+    par  = 0
+    brac = 0
+    
     for token in tokens:
         actual.append(token)
         actex.append(token[0])
+        match token[0]:
+            case "OP_PAR":
+                par = par + 1
+            case "CL_PAR":
+                par = par - 1
+            case "OP_BRAC":
+                brac = brac + 1
+            case "CL_BRAC":
+                brac = brac - 1
         
         if ((token[0] == "SEMICOL") or (token[0] == "OP_BRAC")):
             accion = actual[0][0]
@@ -236,27 +249,11 @@ def syntaxAnalisis(tokens):
             actex = []
             if unexpected:
                 raise SyntaxError("Invalid assignment in line "+str(numlinea) )
-            
-    return parsed
-
-def balance(tokens):
-    par  = 0
-    brac = 0
-    for token in tokens:
+    
         
-        match token[0]:
-            case "OP_PAR":
-                par = par + 1
-            case "CL_PAR":
-                par = par - 1
-            case "OP_BRAC":
-                brac = brac + 1
-            case "CL_BRAC":
-                brac = brac - 1
-    if ((par == 0) and (brac == 0)):
-        return True
-    else:
-        return False
+    if (not((par == 0) and (brac == 0))):
+        raise SyntaxError("Parentesis o brackets fuera de balance")
+    return parsed
 
 def semanticAnalysis(tokens):
     
@@ -274,15 +271,20 @@ def semanticAnalysis(tokens):
             accion = actual[0][0]
             numlinea = numlinea + 1
             
-            if accion == "INT" or accion == "BOOL":
-                varis.append([,,])
+            if ((accion == "INT") or (accion == "BOOL")):
+                varis.append([actual[0][0],actual[1][1]])
             
             elif accion == "VAR":
-            
+                unexpected = True
+                for var in varis:
+                    if ((var[1] == actual[0][1]) and ((actual[2][0] == "NUM" and var[0] == "INT") or ((actual[2][0] == "TRUE" or actual[2][0] == "FALSE") and var[0] == "BOOL"))):
+                        unexpected = False
+                if unexpected:
+                    raise SyntaxError("Invalid assignment in line "+str(numlinea) )
             
             actual = []
             actex = []
-            
+    return (True)
             
             
             
@@ -303,8 +305,6 @@ if (x == 13){
 testToknz = (LexicalAnalisys(testtext))
 
 print(testToknz)
-
-print(balance(testToknz))
 
 print(syntaxAnalisis(testToknz))
 
